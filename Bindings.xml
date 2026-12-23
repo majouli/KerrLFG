@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="KERRLFG_TOGGLE" header="KERRLFG" category="ADDONS">
+		KerrLFG_Toggle()
+	</Binding>
+	<Binding name="KERRLFG_REFRESH" category="ADDONS">
+		KerrLFG_Refresh()
+	</Binding>
+</Bindings>

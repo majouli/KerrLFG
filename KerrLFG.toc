@@ -1,0 +1,63 @@
+## Interface: 16001
+## Title: Kerr|cff8b7bffLFG|r
+## Notes: A modern group finder: dungeon groups and players at a glance, filters as chips, one-click ask, invite and whisper, auto refresh. /klfg
+## Author: Majid
+## Version: 0.1.0
+## X-License: All Rights Reserved
+## X-Curse-Project-ID: 1896953
+## IconTexture: Interface\AddOns\KerrLFG\Media\Icon
+## SavedVariables: KerrLFGDB
+## SavedVariablesPerCharacter: KerrLFGOffers
+## AddonCompartmentFunc: KerrLFG_Toggle
+
+Safe.lua
+Locale.lua
+Data.lua
+Geo.lua
+Results.lua
+Filter.lua
+Languages.lua
+Search.lua
+Actions.lua
+Declines.lua
+Intent.lua
+Inbox.lua
+Redirect.lua
+GearScore.lua
+Talents.lua
+Inspect.lua
+Group.lua
+Abilities.lua
+Mechanics.lua
+Plan.lua
+Me.lua
+Recruit.lua
+Notify.lua
+UI/Fonts.lua
+UI/Themes.lua
+UI/Theme.lua
+UI/Widgets.lua
+UI/Tags.lua
+UI/Picker.lua
+UI/Stable.lua
+UI/GroupTip.lua
+UI/Cards.lua
+UI/SettingsPages.lua
+UI/Settings.lua
+UI/Whisper.lua
+UI/Quick.lua
+UI/Chat.lua
+UI/FilterMenu.lua
+UI/FilterBar.lua
+UI/LineupTip.lua
+UI/Lineup.lua
+UI/PersonRow.lua
+UI/InboxView.lua
+UI/Roster.lua
+UI/Menu.lua
+UI/Toast.lua
+UI/Window.lua
+UI/Panel.lua
+UI/BlizzardTab.lua
+Listing.lua
+Init.lua
