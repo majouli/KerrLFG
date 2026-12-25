@@ -144,7 +144,7 @@ function Roster.New(parent)
     v.empty:SetPoint("TOPLEFT", 4, -8)
     v.empty:SetPoint("RIGHT", -4, 0)
     v.empty:SetWordWrap(true)
-    v.empty:SetText(L.rosterEmpty)
+    ns.Text(function() v.empty:SetText(L.rosterEmpty) end)
     v.rows = {}
     v:SetScript("OnMouseWheel", function(self, d)
         self.offset = math.max(0, self.offset - d)

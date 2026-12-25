@@ -38,13 +38,13 @@ local function Build()
     frame:Hide()
     W.Popover(frame)
     local y = -PAD
-    local function Head(text)
+    local function Head(key)
         local h = Theme.Text(frame, 10, "muted")
         h:SetPoint("TOPLEFT", PAD, y)
-        h:SetText(text:upper())
+        ns.Text(function() h:SetText(L[key]:upper()) end)
         y = y - 20
     end
-    Head(L.fmClasses)
+    Head("fmClasses")
     frame.classes = {}
     for i, file in ipairs(ns.Data.CLASSES) do
         local c = W.Chip(frame, ns.Data.ClassName(file), Theme.ClassAtlas(file), function(on)
@@ -60,24 +60,29 @@ local function Build()
     y = y - math.ceil(#ns.Data.CLASSES / COLS) * (30 + GAP) - 4
     local note = Theme.Text(frame, 10, "muted")
     note:SetPoint("TOPLEFT", PAD, y)
-    note:SetText(L.fmClassesNote)
+    ns.Text(function() note:SetText(L.fmClassesNote) end)
     y = y - 24
-    Head(L.fmMore)
-    frame.levels = W.Range(frame, L.levelRange, function(min, max)
+    Head("fmMore")
+    frame.levels = W.Range(frame, "", function(min, max)
         s.minLevel, s.maxLevel = min, max
         ns.Window.Refresh()
     end)
     frame.levels:SetPoint("TOPLEFT", PAD, y)
-    frame.newOnly = W.Chip(frame, L.newOnly, nil, function(on) s.newOnly = on ns.Window.Refresh() end)
+    frame.newOnly = W.Chip(frame, "", nil, function(on) s.newOnly = on ns.Window.Refresh() end)
     frame.newOnly:SetHeight(36)
     frame.newOnly:SetPoint("LEFT", frame.levels, "RIGHT", 8, 0)
     y = y - 36 - 14
-    local reset = W.Button(frame, L.resetFilters, "ghost", function()
+    local reset = W.Button(frame, "", "ghost", function()
         FilterMenu.Reset()
         _G.KerrLFGWindow.search.edit:SetText("")
         ns.Window.Refresh()
     end)
-    reset:SetSize(reset.label:GetStringWidth() + 24, 26)
+    ns.Text(function()
+        frame.levels:SetLabel(L.levelRange)
+        frame.newOnly:SetLabel(L.newOnly)
+        reset:SetLabel(L.resetFilters)
+        reset:SetSize(reset.label:GetStringWidth() + 24, 26)
+    end)
     reset:SetPoint("TOPRIGHT", -PAD, y)
     frame:SetHeight(-y + 26 + PAD)
 end

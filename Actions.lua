@@ -58,6 +58,7 @@ end
 
 -- explicit: the player's whisper in the game chat - it and the answers are not kept in KerrLFG's chat
 function Actions.Send(name, text, explicit, onRequest)
+    text = text and ns.Links.Sendable(text)
     if not (name and text) or text == "" or #text > MAX or Locked() then return false end
     if not (C_ChatInfo and C_ChatInfo.SendChatMessage) then return false end
     if onRequest then ns.Inbox.Request(name) end

@@ -2,7 +2,7 @@
 ## Title: Kerr|cff8b7bffLFG|r
 ## Notes: A modern group finder: dungeon groups and players at a glance, filters as chips, one-click ask, invite and whisper, auto refresh. /klfg
 ## Author: Majid
-## Version: 0.1.0
+## Version: 0.2.0
 ## X-License: All Rights Reserved
 ## X-Curse-Project-ID: 1896953
 ## IconTexture: Interface\AddOns\KerrLFG\Media\Icon
@@ -12,6 +12,7 @@
 
 Safe.lua
 Locale.lua
+Links.lua
 Data.lua
 Geo.lua
 Results.lua
@@ -37,6 +38,8 @@ UI/Fonts.lua
 UI/Themes.lua
 UI/Theme.lua
 UI/Widgets.lua
+UI/TourView.lua
+UI/Tour.lua
 UI/Tags.lua
 UI/Picker.lua
 UI/Stable.lua
@@ -46,6 +49,7 @@ UI/SettingsPages.lua
 UI/Settings.lua
 UI/Whisper.lua
 UI/Quick.lua
+UI/CopyLine.lua
 UI/Chat.lua
 UI/FilterMenu.lua
 UI/FilterBar.lua

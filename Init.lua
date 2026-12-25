@@ -1,6 +1,7 @@
 --[[
-  Init: saved settings (KerrLFGDB, defaults filled in), the ways in (/klfg, /kerr, the addon compartment, key
-  bindings: toggle and refresh), and the alerts (Notify): new entries that match the filters, whispers.
+  Init: saved settings (KerrLFGDB, defaults filled in; locale = the picked language, nil = the client's), the ways
+  in (/klfg, /kerr, /klfg tour; the addon compartment, key bindings: toggle and refresh), and the alerts (Notify): new
+  entries that match the filters, whispers. tourSeen: false only after a fresh install (Tour offers itself once).
   Globals the client needs: KerrLFG_Toggle, KerrLFG_Refresh (bindings, compartment), BINDING_* texts.
 ]]
 local addonName, ns = ...
@@ -30,8 +31,10 @@ end
 
 local L = ns.L
 BINDING_HEADER_KERRLFG = "KerrLFG"
-BINDING_NAME_KERRLFG_TOGGLE = L.bindToggle
-BINDING_NAME_KERRLFG_REFRESH = L.bindRefresh
+ns.Text(function()
+    BINDING_NAME_KERRLFG_TOGGLE = L.bindToggle
+    BINDING_NAME_KERRLFG_REFRESH = L.bindRefresh
+end)
 
 SLASH_KERRLFG1, SLASH_KERRLFG2 = "/klfg", "/kerr"
 SlashCmdList.KERRLFG = function(msg)
@@ -39,6 +42,7 @@ SlashCmdList.KERRLFG = function(msg)
         for _, l in ipairs(ns.Redirect.Report()) do print("|cff8b7affKerrLFG|r " .. l) end
         return
     end
+    if (msg or ""):lower():match("^%s*tour") then ns.Tour.Start() return end
     if (msg or ""):lower():match("^%s*gs") then  -- diagnostics: each group member's GearScore or why it is missing
         local lines = ns.Inspect.Report()
         if #lines == 0 then lines = { "not in a group" } end
@@ -74,12 +78,15 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(self, _, name)
     if name ~= addonName then return end
-    KerrLFGDB = type(KerrLFGDB) == "table" and KerrLFGDB or {}
+    local fresh = type(KerrLFGDB) ~= "table"
+    KerrLFGDB = fresh and {} or KerrLFGDB
+    if KerrLFGDB.tourSeen == nil then KerrLFGDB.tourSeen = not fresh end  -- the tour comes by itself after a fresh install
     Fill(KerrLFGDB, DEFAULTS)
     Migrate(KerrLFGDB)
     local roles = KerrLFGDB.filters.roles
     if roles.tank and roles.healer and roles.dps then wipe(roles) end
     ns.db = KerrLFGDB
+    ns.UseLocale(KerrLFGDB.locale)
     ns.Theme.Apply(KerrLFGDB.theme)
     ns.Declines.Prune()
     ns.Declines.OnChange(function(name)

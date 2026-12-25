@@ -6,7 +6,8 @@
   the key press is the whisper's hardware event; the cursor is in it when a conversation opens - set again a frame
   later, the click that opened it may take it - and stays for the next line).
   Links: a shift-click on an item, spell or quest goes into whichever KerrLFG input has the cursor (a secure hook
-  after the client's own insert - it only writes into Blizzard's chat box); links in a bubble show their tooltip.
+  after the client's own insert - it only writes into Blizzard's chat box); links in a bubble show their tooltip,
+  a shift-click on one puts it into the input. A click on a bubble makes its text selectable (CopyLine).
   Chat.New(parent) -> view (view:Open(name), view:Refresh(), view.name);  Chat.Linkable(editBox)
 ]]
 local _, ns = ...
@@ -31,8 +32,13 @@ end
 local util = _G["ChatFrameUtil"]
 if type(util) == "table" and type(util.InsertLink) == "function" then hooksecurefunc(util, "InsertLink", Insert) end
 
-local function Bubble(list)
-    local b = CreateFrame("Frame", nil, list)
+local function Bubble(v)
+    local b = CreateFrame("Frame", nil, v.list)
+    local function Copy() if b.line then v.copy:Open(b, b.line) end end
+    b:EnableMouse(true)
+    b:SetScript("OnMouseUp", function(_, button)
+        if button == "LeftButton" and not IsModifiedClick("CHATLINK") then Copy() end
+    end)
     if b.SetHyperlinksEnabled then
         b:SetHyperlinksEnabled(true)
         b:SetScript("OnHyperlinkEnter", function(self, link)
@@ -41,6 +47,12 @@ local function Bubble(list)
             GameTooltip:Show()
         end)
         b:SetScript("OnHyperlinkLeave", function() GameTooltip:Hide() end)
+        b:SetScript("OnHyperlinkClick", function(_, _, text, button)
+            if button ~= "LeftButton" then return end
+            if not IsModifiedClick("CHATLINK") then Copy() return end
+            v.edit:SetFocus()
+            v.edit:Insert(text)
+        end)
     end
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetAllPoints()
@@ -59,8 +71,11 @@ function Chat.New(parent)
     v.bubbles, v.offset = {}, 0
 
     -- header
-    v.back = W.Button(v, "‹  " .. L.chatBack, "quiet", function() ns.Panel.Show("inbox") end, true)
-    v.back:SetSize(v.back.label:GetStringWidth() + 28, 28)
+    v.back = W.Button(v, "", "quiet", function() ns.Panel.Show("inbox") end, true)
+    ns.Text(function()
+        v.back:SetLabel("‹  " .. L.chatBack)
+        v.back:SetSize(v.back.label:GetStringWidth() + 28, 28)
+    end)
     v.back:SetPoint("TOPLEFT", 0, 0)
     v.icon = v:CreateTexture(nil, "ARTWORK")
     v.icon:SetSize(26, 26)
@@ -111,23 +126,30 @@ function Chat.New(parent)
         v:Refresh()
         ns.Window.Badge()
     end)
+    v.copy = ns.CopyLine.New(v.list, function(back) if back and v:IsVisible() then v.edit:SetFocus() end end)
     v.empty = Theme.Text(v.list, 11, "muted")
     v.empty:SetPoint("CENTER")
 
     -- the input
-    local latest = W.Button(v, "↓  " .. L.latest, "primary", function()
+    local latest = W.Button(v, "", "primary", function()
         v.offset = 0
         v:Refresh()
         ns.Window.Badge()
     end, true)
     v.latest = latest
     latest:SetFrameLevel(v.list:GetFrameLevel() + 4)
-    latest:SetSize(latest.label:GetStringWidth() + 24, 24)
+    ns.Text(function()
+        latest:SetLabel("↓  " .. L.latest)
+        latest:SetSize(latest.label:GetStringWidth() + 24, 24)
+    end)
     latest:SetPoint("BOTTOM", 0, INPUT + 42)
     latest:Hide()
-    local send = W.Button(v, L.send, "primary", function() v:Send() end, true)
+    local send = W.Button(v, "", "primary", function() v:Send() end, true)
     ns.Stable.Guard(send, function() return v.person end)
-    send:SetSize(send.label:GetStringWidth() + 20, INPUT)
+    ns.Text(function()
+        send:SetLabel(L.send)
+        send:SetSize(send.label:GetStringWidth() + 20, INPUT)
+    end)
     send:SetPoint("BOTTOMRIGHT")
     local box = Theme.Box(v, "surface", 1, "line")
     box:SetHeight(INPUT)
@@ -195,8 +217,9 @@ function Chat.New(parent)
         for i = #lines, 1, -1 do
             local l = lines[i]
             n = n + 1
-            local b = self.bubbles[n] or Bubble(self.list)
+            local b = self.bubbles[n] or Bubble(self)
             self.bubbles[n] = b
+            b.line = l
             b.text:SetWidth(maxW - 2 * PADX)
             b.text:SetText(l.text)
             b.clock:SetText(l.clock or "")
@@ -214,14 +237,18 @@ function Chat.New(parent)
         self.newest = lines[#lines]
         self.maxOffset = math.max(0, total - GAP - height)
         self.offset = math.min(self.maxOffset, self.offset + added)
-        local y = -self.offset
+        local y, copied = -self.offset, false
         for i = 1, n do
             local b = self.bubbles[i]
             b:ClearAllPoints()
             b:SetPoint(b.side, 0, y)
             b:SetShown(y < height and y + b:GetHeight() > 0)
             y = y + b:GetHeight() + GAP
+            local copy = self.copy.line == b.line
+            b.text:SetShown(not copy)
+            if copy and b:IsShown() then copied = true self.copy:Attach(b) end
         end
+        if not copied then self.copy:Hide() end
         for i = n + 1, #self.bubbles do self.bubbles[i]:Hide() end
         self.latest:SetShown(self.offset > 0 and p and p.unread == true)
         self.empty:SetShown(n == 0)

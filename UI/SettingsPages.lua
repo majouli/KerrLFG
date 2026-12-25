@@ -1,8 +1,10 @@
 --[[
   SettingsPages: the pages of the settings window, one builder each - design (a card per theme with its colours,
-  a click applies it at once), refresh, alerts, languages, messages. A page lays itself out top-down in its frame and
-  registers what must follow the saved values (page.sync).
+  a click applies it at once; the interface language, switched at once too; the tour), refresh, alerts, languages (the
+  search's), messages. A page lays itself out top-down in its frame and registers what must follow the saved
+  values (page.sync).
   SettingsPages.ORDER -> { { key, icon }... };  SettingsPages.Build(key, frame, width) -> page (page:Sync())
+  SettingsPages.NextLocale(pick | nil) -> the next pick (the click when the client has no menus)
 ]]
 local _, ns = ...
 local Pages = {}
@@ -155,6 +157,45 @@ function B.design(page, width, L)
         page.sync[#page.sync + 1] = c
     end
     lay.Gap(math.ceil(#ns.Themes.ORDER / cols) * (64 + gap))
+
+    -- interface language: a pick switches at once (Settings builds this page anew)
+    local function Label(pick)
+        return pick and ns.LOCALE_NAMES[pick] or L.localeGame:format(ns.LOCALE_NAMES[ns.LocaleFor(nil)])
+    end
+    local lang
+    local function Pick(pick)
+        ns.db.locale = pick
+        ns.UseLocale(pick)
+        lang:Sync()
+    end
+    lang = W.Button(page, "", "ghost", function(self)
+        if not (MenuUtil and MenuUtil.CreateContextMenu) then Pick(Pages.NextLocale(ns.db.locale)) return end
+        MenuUtil.CreateContextMenu(self, function(_, root)
+            for i = 0, #ns.LOCALE_ORDER do
+                local pick = ns.LOCALE_ORDER[i]  -- [0] = nil: the game's language
+                local function on() return ns.db.locale == pick end
+                if root.CreateRadio then root:CreateRadio(Label(pick), on, function() Pick(pick) end)
+                else root:CreateButton(Label(pick), function() Pick(pick) end) end
+            end
+        end)
+    end)
+    lang:SetWidth(150)
+    lay.Row(L.setLocale, L.setLocaleDesc, lang, 150)
+    function lang:Sync() self:SetLabel(Label(ns.db.locale)) end
+    page.sync[#page.sync + 1] = lang
+
+    local tour = W.Button(page, L.tourStart, "primary", function() ns.Tour.Start() end)
+    tour:SetWidth(tour.label:GetStringWidth() + 28)
+    lay.Row(L.setTour, L.setTourDesc, tour, tour:GetWidth())
+end
+
+-- the language pick after `pick` in the settings' order: game, English, ..., back to game
+function Pages.NextLocale(pick)
+    if pick == nil then return ns.LOCALE_ORDER[1] end
+    for i, code in ipairs(ns.LOCALE_ORDER) do
+        if code == pick then return ns.LOCALE_ORDER[i + 1] end
+    end
+    return nil
 end
 
 function B.refresh(page, width, L)

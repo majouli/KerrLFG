@@ -92,7 +92,7 @@ local function Build()
     end)
     frame.scroll, frame.content, frame.rows, frame.heads = scroll, content, {}, {}
     local L = ns.L
-    frame.fit = W.Button(frame, L.pickFitting, "ghost", function()
+    frame.fit = W.Button(frame, "", "ghost", function()
         local db = Db()
         db.activities = {}
         for _, a in ipairs(ns.Data.Activities(db.category)) do if a.fits then db.activities[a.id] = true end end
@@ -100,12 +100,16 @@ local function Build()
     end)
     frame.fit:SetPoint("BOTTOMLEFT", 10, 10)
     frame.fit:SetWidth((WIDTH - 26) / 2)
-    frame.all = W.Button(frame, L.pickReset, "ghost", function()
+    frame.all = W.Button(frame, "", "ghost", function()
         Db().activities = {}
         Changed()
     end)
     frame.all:SetPoint("BOTTOMRIGHT", -10, 10)
     frame.all:SetWidth((WIDTH - 26) / 2)
+    ns.Text(function()
+        frame.fit:SetLabel(L.pickFitting)
+        frame.all:SetLabel(L.pickReset)
+    end)
 end
 
 function Picker.Fill()

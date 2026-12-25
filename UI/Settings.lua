@@ -1,7 +1,7 @@
 --[[
   Settings: the settings window behind the gear - a navigation on the left (an icon and a name per page, the open one
   marked), the open page on the right (SettingsPages: design, refresh, alerts, languages, messages). Every change takes
-  effect at once (a theme too). A click outside closes it.
+  effect at once (a theme and the language too: a switch builds the pages anew). A click outside closes it.
   Settings.Toggle(anchor);  Settings.Hide();  Settings.Sync();  Settings.Open(page)
 ]]
 local _, ns = ...
@@ -31,7 +31,7 @@ local function NavButton(parent, item, y)
     b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     b.label = Theme.Text(b, 13, "dim")
     b.label:SetPoint("LEFT", b.icon, "RIGHT", 10, 0)
-    b.label:SetText(L["page_" .. item.key])
+    ns.Text(function() b.label:SetText(L["page_" .. item.key]) end)
     b.key = item.key
     function b:Sync()
         local on = frame.page == self.key
@@ -61,7 +61,7 @@ local function Build()
     frame.nav:SetWidth(NAV)
     local title = Theme.Text(frame.nav, 15, "text")
     title:SetPoint("TOPLEFT", 18, -18)
-    title:SetText(L.settings)
+    ns.Text(function() title:SetText(L.settings) end)
     frame.navButtons = {}
     for i, item in ipairs(ns.SettingsPages.ORDER) do
         frame.navButtons[i] = NavButton(frame.nav, item, -52 - (i - 1) * 42)
@@ -87,6 +87,14 @@ function Settings.Open(key)
     Settings.Sync()
 end
 
+-- a language switch: pages lay out by their texts' heights, so they are built anew (the old ones stay hidden)
+ns.OnLocale(function()
+    if not frame then return end
+    for _, p in pairs(frame.pages) do p:Hide() end
+    wipe(frame.pages)
+    if frame:IsShown() then Settings.Open(frame.page) end
+end)
+
 function Settings.Sync()
     if not frame then return end
     for _, b in ipairs(frame.navButtons) do b:Sync() end
@@ -107,5 +115,6 @@ function Settings.Toggle(anchor)
 end
 
 function Settings.Hide() if frame then frame:Hide() end end
+function Settings._Frame() return frame end  -- tests
 
 ns.Theme.OnApply(function() Settings.Sync() end)

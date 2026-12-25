@@ -128,8 +128,12 @@ local function Build()
     local close = W.Button(frame, "×", "ghost", function() Window.Hide() end, true)
     close:SetSize(30, 28)
     close:SetPoint("TOPRIGHT", -PAD, -12)
-    local gear = W.Button(frame, L.settings, "ghost", function(self) ns.Settings.Toggle(self) end)
-    gear:SetSize(gear.label:GetStringWidth() + 24, 28)
+    local gear = W.Button(frame, "", "ghost", function(self) ns.Settings.Toggle(self) end)
+    frame.gear = gear
+    ns.Text(function()
+        gear:SetLabel(L.settings)
+        gear:SetSize(gear.label:GetStringWidth() + 24, 28)
+    end)
     gear:SetPoint("RIGHT", close, "LEFT", -6, 0)
     frame.inbox = W.IconButton(frame, "transmog-icon-chat", 18, function() ns.Panel.OpenUnread() end,
         function() return ns.Panel.InboxTip() end)
@@ -152,8 +156,11 @@ local function Build()
     pick.caret:SetPoint("RIGHT", -10, 0)
     pick.caret:SetAtlas("common-dropdown-c-button-hover-arrow")
     frame.pick = pick
-    frame.refresh = W.Button(frame, L.refresh, "primary", function() ns.Search.Run() end)
-    frame.refresh:SetSize(math.max(140, frame.refresh.label:GetStringWidth() + 28), 32)
+    frame.refresh = W.Button(frame, "", "primary", function() ns.Search.Run() end)
+    ns.Text(function()  -- wide enough for "refresh"; the label itself follows the search state on every refresh
+        frame.refresh:SetLabel(L.refresh)
+        frame.refresh:SetSize(math.max(140, frame.refresh.label:GetStringWidth() + 28), 32)
+    end)
     frame.refresh:HookScript("OnEnter", function(self)
         local hint = ns.Search.Auto() and L.setAutoDesc or L.stAutoOff
         if ns.Search.Due() then hint = db.anyKey and L.stDueKey or L.stDueClick end
@@ -165,10 +172,11 @@ local function Build()
     frame.bar:SetHeight(3)
     frame.bar:SetPoint("BOTTOMLEFT", 1, 1)
     Theme.Paint(frame.bar, "progress", 0.9)
-    local search = W.Input(frame, L.filterHint, function(text)
+    local search = W.Input(frame, "", function(text)
         db.filters.text = text
         Window.Refresh()
     end)
+    ns.Text(function() search:SetHint(L.filterHint) end)
     search:SetHeight(32)
     search:SetPoint("LEFT", pick, "RIGHT", 8, 0)
     search:SetPoint("RIGHT", frame.refresh, "LEFT", -8, 0)
@@ -187,12 +195,15 @@ local function Build()
     end, true)
     frame.pending:SetPoint("LEFT", brand, "RIGHT", 12, 0)
     frame.pending:SetHeight(24)
-    frame.reset = W.Button(frame.list, L.resetAll, "ghost", function()
+    frame.reset = W.Button(frame.list, "", "ghost", function()
         ns.FilterMenu.Reset()
         frame.search.edit:SetText("")
         Window.Refresh()
     end)
-    frame.reset:SetSize(frame.reset.label:GetStringWidth() + 32, 30)
+    ns.Text(function()
+        frame.reset:SetLabel(L.resetAll)
+        frame.reset:SetSize(frame.reset.label:GetStringWidth() + 32, 30)
+    end)
     frame.reset:SetPoint("TOP", frame.list.empty, "BOTTOM", 0, -16)
     frame:SetScript("OnSizeChanged", function() Place() ns.Panel.Refit() end)
 
@@ -221,7 +232,8 @@ local function Build()
         right = chip
     end
     local label = Theme.Text(frame, 11, "dim")
-    label:SetText(L.offerTitle)
+    ns.Text(function() label:SetText(L.offerTitle) end)
+    frame.offerLabel = label
     label:SetPoint("RIGHT", right, "LEFT", -8, 0)
     frame.status:SetPoint("RIGHT", label, "LEFT", -12, 0)
     local grip = CreateFrame("Button", nil, frame)
@@ -281,6 +293,8 @@ ns.Theme.OnApply(function()
     frame.brand:SetText("Kerr" .. Theme.Hex("accent") .. "LFG|r")
     Window.Refresh()
 end)
+
+ns.OnLocale(function() Window.Refresh() end)
 
 function Window.Refresh()
     if not (frame and frame:IsShown()) then return end
@@ -350,6 +364,7 @@ function Window.Show()
     ns.Panel.Refit()
     Window.Refresh()
     if ns.Inbox.Unread() > 0 then ns.Panel.Show() end
+    ns.Tour.Offer()
 end
 
 function Window.Hide() if frame then frame:Hide() end end

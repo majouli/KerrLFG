@@ -1,11 +1,16 @@
 --[[
-  Locale: the texts in en/de/fr/es/ru (the client's language; enGB -> enUS, esMX -> esES, others English).
-  ns.L[key];  ns.LOCALES (every language's table, for the tests)
+  Locale: the texts in en/de/fr/es/ru - the player's pick (settings) or the client's language (enGB -> enUS,
+  esMX -> esES, others English). A pick switches at once: texts set when a frame is built go through ns.Text, so
+  the switch sets them again; texts set on every refresh follow by themselves.
+  ns.L[key];  ns.LOCALES (every language's table, for the tests);  ns.LOCALE_ORDER, ns.LOCALE_NAMES (own spelling)
+  ns.UseLocale(pick | nil);  ns.LocaleFor(pick | nil) -> code it resolves to;  ns.LocaleInUse() -> code
+  ns.Text(set) - runs set() now and on every switch;  ns.OnLocale(fn) - fn() after a switch's setters
 ]]
 local _, ns = ...
 
 local T = {}
 T.enUS = {
+    copyHint = "Ctrl+C copies",
     page_quick = "Replies",
     quickHint = "A click adds text to the draft. Enter sends. Clear a field to restore its default. {name} inserts the character name.",
     quick_role = "Role?",
@@ -107,8 +112,11 @@ T.enUS = {
     stateWaiting = "WRITTEN", stateReplied = "REPLIED", you = "You:", whisperHintTo = "Message to %s - Enter sends",
     intentJoin = "WANTS IN", intentDecline = "DECLINES", intentQuestion = "QUESTION",
     sort_new = "Newest", sort_near = "Nearest", sort_level = "Level", groupTitle = "Your group", groupCount = "%d/%d",
+    setLocale = "Interface language", setLocaleDesc = "The language of KerrLFG's own texts.", localeGame = "Game (%s)",
+    tourNext = "Next", tourDone = "Done", tourSkip = "Skip", tourStart = "Show me around", setTour = "Tour", setTourDesc = "A short walk over the window.", tour_pick = "Pick your dungeon", tour_pickText = "Choose dungeons or raids. The list shows only what you picked, the ones for your level first.", tour_search = "Search", tour_searchText = "Type a name, dungeon or zone to narrow the list.", tour_refresh = "Always fresh", tour_refreshText = "The game searches only on a click or key press. Once a refresh is due, your next one reloads the list.", tour_tabs = "Groups and players", tour_tabsText = "Groups looking for members, or players looking for a group. The number shows how many fit your filters.", tour_filter = "Filters", tour_filterText = "Class, level range and new only. Active filters show as chips below; one click removes them.", tour_cards = "One card per listing", tour_cardsText = "Dungeons, open roles, note and members. Hover for the lineup, click to ask, invite or whisper, right-click for more.", tour_inbox = "Your whispers", tour_inboxText = "Every conversation in one inbox, with quick replies. KerrLFG reads \"inv\", \"+1\" and \"full\", so you see who's in.", tour_group = "Your group", tour_groupText = "Taken and open seats at a glance. Click a role to find players or groups for it.", tour_offers = "What you offer", tour_offersText = "The roles you can play. Your messages and the lineup use them.", tour_settings = "Make it yours", tour_settingsText = "Themes, language, alerts, messages and quick replies. This tour starts again from here.",
 }
 T.deDE = {
+    copyHint = "Strg+C kopiert",
     page_quick = "Antworten",
     quickHint = "Klick fügt Text in den Entwurf ein. Enter sendet. Leere Felder nutzen den Standardtext. {name} steht für den Charakternamen.",
     quick_role = "Rolle?",
@@ -211,8 +219,11 @@ T.deDE = {
     stateWaiting = "ANGESCHRIEBEN", stateReplied = "HAT GEANTWORTET", you = "Du:", whisperHintTo = "Nachricht an %s - Enter sendet",
     intentJoin = "WILL MIT", intentDecline = "ABSAGE", intentQuestion = "FRAGE",
     sort_new = "Neueste", sort_near = "Nähe", sort_level = "Stufe", groupTitle = "Deine Gruppe", groupCount = "%d/%d",
+    setLocale = "Sprache der Oberfläche", setLocaleDesc = "Die Sprache der Texte von KerrLFG.", localeGame = "Spiel (%s)",
+    tourNext = "Weiter", tourDone = "Fertig", tourSkip = "Überspringen", tourStart = "Zeig's mir", setTour = "Tour", setTourDesc = "Ein kurzer Rundgang durch das Fenster.", tour_pick = "Wähl deinen Dungeon", tour_pickText = "Wähle Dungeons oder Raids. Die Liste zeigt nur, was du gewählt hast, passende für dein Level zuerst.", tour_search = "Suche", tour_searchText = "Tipp einen Namen, Dungeon oder eine Zone, um die Liste einzugrenzen.", tour_refresh = "Immer aktuell", tour_refreshText = "Das Spiel sucht nur bei einem Klick oder Tastendruck. Ist eine Aktualisierung fällig, lädt dein nächster die Liste neu.", tour_tabs = "Gruppen und Spieler", tour_tabsText = "Gruppen, die Mitspieler suchen, oder Spieler, die eine Gruppe suchen. Die Zahl zeigt, wie viele zu deinen Filtern passen.", tour_filter = "Filter", tour_filterText = "Klasse, Levelbereich und nur neue. Aktive Filter stehen darunter als Chips; ein Klick entfernt sie.", tour_cards = "Eine Karte pro Eintrag", tour_cardsText = "Dungeons, offene Rollen, Notiz und Mitglieder. Mauszeiger drauf für die Aufstellung, Klick zum Anfragen, Einladen oder Anschreiben, Rechtsklick für mehr.", tour_inbox = "Deine Flüsternachrichten", tour_inboxText = "Jedes Gespräch in einem Posteingang, mit Schnellantworten. KerrLFG versteht \"inv\", \"+1\" und \"voll\", so siehst du, wer dabei ist.", tour_group = "Deine Gruppe", tour_groupText = "Besetzte und freie Plätze auf einen Blick. Klick eine Rolle, um Spieler oder Gruppen dafür zu finden.", tour_offers = "Was du anbietest", tour_offersText = "Die Rollen, die du spielen kannst. Deine Nachrichten und die Aufstellung nutzen sie.", tour_settings = "Mach es zu deinem", tour_settingsText = "Themes, Sprache, Hinweise, Nachrichten und Schnellantworten. Diese Tour startest du hier wieder.",
 }
 T.frFR = {
+    copyHint = "Ctrl+C pour copier",
     page_quick = "Réponses",
     quickHint = "Un clic ajoute le texte au brouillon. Entrée envoie. Champ vide pour le texte par défaut. {name} insère le nom du personnage.",
     quick_role = "Rôle ?",
@@ -315,8 +326,11 @@ T.frFR = {
     stateWaiting = "CONTACTÉ", stateReplied = "A RÉPONDU", you = "Vous :", whisperHintTo = "Message à %s - Entrée envoie",
     intentJoin = "VEUT VENIR", intentDecline = "REFUSE", intentQuestion = "QUESTION",
     sort_new = "Récents", sort_near = "Proches", sort_level = "Niveau", groupTitle = "Votre groupe", groupCount = "%d/%d",
+    setLocale = "Langue de l'interface", setLocaleDesc = "La langue des textes de KerrLFG.", localeGame = "Jeu (%s)",
+    tourNext = "Suivant", tourDone = "Terminé", tourSkip = "Passer", tourStart = "Fais-moi visiter", setTour = "Visite", setTourDesc = "Un petit tour de la fenêtre.", tour_pick = "Choisis ton donjon", tour_pickText = "Choisis des donjons ou des raids. La liste ne montre que ta sélection, ceux de ton niveau d'abord.", tour_search = "Recherche", tour_searchText = "Tape un nom, un donjon ou une zone pour réduire la liste.", tour_refresh = "Toujours à jour", tour_refreshText = "Le jeu ne cherche que sur un clic ou une touche. Quand une actualisation est due, ta prochaine recharge la liste.", tour_tabs = "Groupes et joueurs", tour_tabsText = "Des groupes qui cherchent des membres, ou des joueurs qui cherchent un groupe. Le nombre indique combien passent tes filtres.", tour_filter = "Filtres", tour_filterText = "Classe, niveaux et nouveaux seulement. Les filtres actifs s'affichent en dessous ; un clic les retire.", tour_cards = "Une carte par annonce", tour_cardsText = "Donjons, rôles libres, note et membres. Survole pour la composition, clique pour demander, inviter ou chuchoter, clic droit pour plus.", tour_inbox = "Tes chuchotements", tour_inboxText = "Chaque conversation dans une seule boîte, avec réponses rapides. KerrLFG comprend \"inv\", \"+1\" et \"complet\" : tu vois qui vient.", tour_group = "Ton groupe", tour_groupText = "Places prises et libres d'un coup d'œil. Clique un rôle pour trouver des joueurs ou des groupes.", tour_offers = "Ce que tu proposes", tour_offersText = "Les rôles que tu peux jouer. Tes messages et la composition s'en servent.", tour_settings = "À ta façon", tour_settingsText = "Thèmes, langue, alertes, messages et réponses rapides. Cette visite se relance d'ici.",
 }
 T.esES = {
+    copyHint = "Ctrl+C para copiar",
     page_quick = "Respuestas",
     quickHint = "Un clic añade el texto al borrador. Intro envía. Deja vacío para restaurar el original. {name} inserta el nombre del personaje.",
     quick_role = "¿Rol?",
@@ -419,8 +433,11 @@ T.esES = {
     stateWaiting = "ESCRITO", stateReplied = "RESPONDIÓ", you = "Tú:", whisperHintTo = "Mensaje a %s - Intro envía",
     intentJoin = "QUIERE UNIRSE", intentDecline = "RECHAZA", intentQuestion = "PREGUNTA",
     sort_new = "Recientes", sort_near = "Cerca", sort_level = "Nivel", groupTitle = "Tu grupo", groupCount = "%d/%d",
+    setLocale = "Idioma de la interfaz", setLocaleDesc = "El idioma de los textos de KerrLFG.", localeGame = "Juego (%s)",
+    tourNext = "Siguiente", tourDone = "Hecho", tourSkip = "Saltar", tourStart = "Enséñamelo", setTour = "Recorrido", setTourDesc = "Un breve recorrido por la ventana.", tour_pick = "Elige tu mazmorra", tour_pickText = "Elige mazmorras o bandas. La lista muestra solo lo elegido, primero las de tu nivel.", tour_search = "Buscar", tour_searchText = "Escribe un nombre, mazmorra o zona para acotar la lista.", tour_refresh = "Siempre al día", tour_refreshText = "El juego solo busca con un clic o una tecla. Cuando toca actualizar, el siguiente recarga la lista.", tour_tabs = "Grupos y jugadores", tour_tabsText = "Grupos que buscan miembros o jugadores que buscan grupo. El número indica cuántos encajan con tus filtros.", tour_filter = "Filtros", tour_filterText = "Clase, rango de nivel y solo nuevos. Los filtros activos aparecen debajo; un clic los quita.", tour_cards = "Una tarjeta por anuncio", tour_cardsText = "Mazmorras, roles libres, nota y miembros. Pasa el ratón para ver la formación, clic para pedir, invitar o susurrar, clic derecho para más.", tour_inbox = "Tus susurros", tour_inboxText = "Cada conversación en una bandeja, con respuestas rápidas. KerrLFG entiende \"inv\", \"+1\" y \"lleno\": ves quién se une.", tour_group = "Tu grupo", tour_groupText = "Plazas ocupadas y libres de un vistazo. Haz clic en un rol para buscar jugadores o grupos.", tour_offers = "Lo que ofreces", tour_offersText = "Los roles que puedes jugar. Tus mensajes y la formación los usan.", tour_settings = "A tu manera", tour_settingsText = "Temas, idioma, avisos, mensajes y respuestas rápidas. Este recorrido vuelve a empezar desde aquí.",
 }
 T.ruRU = {
+    copyHint = "Ctrl+C: копировать",
     page_quick = "Ответы",
     quickHint = "Щелчок добавляет текст в черновик. Enter отправляет. Пустое поле вернёт исходный текст. {name} подставит имя.",
     quick_role = "Роль?",
@@ -523,9 +540,40 @@ T.ruRU = {
     stateWaiting = "НАПИСАНО", stateReplied = "ОТВЕТИЛ", you = "Вы:", whisperHintTo = "Сообщение для %s - Enter отправляет",
     intentJoin = "ХОЧЕТ", intentDecline = "ОТКАЗ", intentQuestion = "ВОПРОС",
     sort_new = "Новые", sort_near = "Рядом", sort_level = "Уровень", groupTitle = "Ваша группа", groupCount = "%d/%d",
+    setLocale = "Язык интерфейса", setLocaleDesc = "Язык текстов KerrLFG.", localeGame = "Игра (%s)",
+    tourNext = "Далее", tourDone = "Готово", tourSkip = "Пропустить", tourStart = "Покажи", setTour = "Экскурсия", setTourDesc = "Короткий обзор окна.", tour_pick = "Выбери подземелье", tour_pickText = "Выбери подземелья или рейды. Список показывает только выбранное, сначала по твоему уровню.", tour_search = "Поиск", tour_searchText = "Введи имя, подземелье или зону, чтобы сузить список.", tour_refresh = "Всегда свежее", tour_refreshText = "Игра ищет только по щелчку или нажатию клавиши. Когда пора обновить, следующее нажатие перезагрузит список.", tour_tabs = "Группы и игроки", tour_tabsText = "Группы ищут участников, игроки ищут группу. Число показывает, сколько подходит под фильтры.", tour_filter = "Фильтры", tour_filterText = "Класс, диапазон уровней и только новые. Активные фильтры видны ниже; щелчок снимает их.", tour_cards = "Карточка на объявление", tour_cardsText = "Подземелья, свободные роли, заметка и участники. Наведи для состава, щёлкни, чтобы попроситься, пригласить или написать, правый щелчок — ещё.", tour_inbox = "Твои сообщения", tour_inboxText = "Все разговоры в одном ящике, с быстрыми ответами. KerrLFG понимает \"inv\", \"+1\" и \"фулл\" — видно, кто идёт.", tour_group = "Твоя группа", tour_groupText = "Занятые и свободные места сразу. Щёлкни роль, чтобы найти игроков или группы.", tour_offers = "Что ты предлагаешь", tour_offersText = "Роли, которые ты можешь играть. Их используют твои сообщения и состав.", tour_settings = "Под себя", tour_settingsText = "Темы, язык, оповещения, сообщения и быстрые ответы. Отсюда экскурсия запускается снова.",
 }
-T.enGB, T.esMX = T.enUS, T.esES
-
 ns.LOCALES = { enUS = T.enUS, deDE = T.deDE, frFR = T.frFR, esES = T.esES, ruRU = T.ruRU }
-local L = T[GetLocale()] or T.enUS
+ns.LOCALE_ORDER = { "enUS", "deDE", "frFR", "esES", "ruRU" }
+ns.LOCALE_NAMES = { enUS = "English", deDE = "Deutsch", frFR = "Français", esES = "Español", ruRU = "Русский" }
+local CLIENT = { enGB = "enUS", esMX = "esES" }
+
+function ns.LocaleFor(pick)
+    if ns.LOCALES[pick] then return pick end
+    local client = GetLocale()
+    client = CLIENT[client] or client
+    return ns.LOCALES[client] and client or "enUS"
+end
+
+-- texts set once when a frame is built register a setter; a switch runs them all again, then the listeners
+-- (whole refreshes, rebuilt pages). Frames live for the session, so the setters do too.
+local setters, listeners = {}, {}
+function ns.Text(set)
+    set()
+    setters[#setters + 1] = set
+end
+function ns.OnLocale(fn) listeners[#listeners + 1] = fn end
+
+local inUse, L
+function ns.UseLocale(pick)
+    local was = inUse
+    inUse = ns.LocaleFor(pick)
+    L = ns.LOCALES[inUse]
+    if was == nil or was == inUse then return end
+    for _, set in ipairs(setters) do set() end
+    for _, fn in ipairs(listeners) do fn() end
+end
+function ns.LocaleInUse() return inUse end
+
+ns.UseLocale(nil)
 ns.L = setmetatable({}, { __index = function(_, k) return L[k] or T.enUS[k] or k end })

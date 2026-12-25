@@ -84,11 +84,15 @@ local function Build()
     e:SetScript("OnEnterPressed", Send)
     e:SetScript("OnEscapePressed", function() frame:Hide() end)
 
-    local send = W.Button(frame, L.send, "primary", Send, true)  -- the whisper takes the click's hardware event
+    local send = W.Button(frame, "", "primary", Send, true)  -- the whisper takes the click's hardware event
     ns.Stable.Guard(send, function() return frame.target end)
     send:SetSize(96, 28)
     send:SetPoint("BOTTOMRIGHT", -16, 14)
-    local cancel = W.Button(frame, L.cancel, "ghost", function() frame:Hide() end, true)
+    local cancel = W.Button(frame, "", "ghost", function() frame:Hide() end, true)
+    ns.Text(function()
+        send:SetLabel(L.send)
+        cancel:SetLabel(L.cancel)
+    end)
     cancel:SetSize(96, 28)
     cancel:SetPoint("RIGHT", send, "LEFT", -8, 0)
 end

@@ -4,14 +4,14 @@
   W.Button(parent, text, kind ("primary" | "ghost" | "danger"), onClick, noTouch) -> button (b:SetLabel(text), b:SetKind(kind))
     noTouch: the click makes a restricted call or hides the button with its window (the client then blocks a search)
   W.IconButton(parent, atlas, size, onClick, tip) -> button
-  W.Chip(parent, label, atlas, onToggle(on)) -> chip (c:SetOn(on), c.on)
+  W.Chip(parent, label, atlas, onToggle(on)) -> chip (c:SetOn(on), c.on, c:SetLabel(text))
   W.Segments(parent, keys, labelFn, onPick(key)) -> frame (s:Select(key), s:SetLabels())
   W.Tabs(parent, keys, labelFn -> text, count?, onPick(key)) -> frame: text tabs, the picked one underlined (what is shown,
     not a filter); a count has room for three digits, so a changing count never moves what follows
   W.Switch(parent, get, set(on)) -> an on/off switch (s:Sync());  W.Check(parent, label, get, set(on), locked) -> a
     check box with its label (locked: always ticked, greyed; c:Sync())
-  W.Input(parent, placeholder, onChange(text)) -> edit box
-  W.Range(parent, label, onChange(min, max)) -> a level range "label [from] - [to]" (nil: open end; r:Set(min, max))
+  W.Input(parent, placeholder, onChange(text)) -> edit box (i:SetHint(placeholder))
+  W.Range(parent, label, onChange(min, max)) -> a level range "label [from] - [to]" (nil: open end; r:Set(min, max), r:SetLabel(text))
   W.Tip(owner, title, lines)
   W.Popover(frame) -> a click anywhere outside it (and outside frame.anchor, the button that toggles it) hides it
   W.ClickOutside()  (the handler of GLOBAL_MOUSE_DOWN; for the tests)
@@ -141,8 +141,11 @@ function W.Chip(parent, label, atlas, onToggle, tip)
     end
     c.label = Theme.Text(c, 11, "dim")
     c.label:SetPoint("LEFT", x, 0)
-    c.label:SetText(label or "")
-    c:SetWidth(label and label ~= "" and (x + c.label:GetStringWidth() + 12) or 34)
+    function c:SetLabel(t)  -- the width follows the text
+        self.label:SetText(t or "")
+        self:SetWidth(t and t ~= "" and (x + self.label:GetStringWidth() + 12) or 34)
+    end
+    c:SetLabel(label)
     function c:Restyle()
         Theme.Paint(self.box.bg, self.on and "accentDim" or (self.hovered and "hover" or "raised"), 1)
         Theme.Border(self.box, self.on and "accent" or "line")
@@ -388,7 +391,6 @@ function W.Range(parent, label, onChange)
     r:EnableMouse(true)
     r.label = Theme.Text(r, 12, "dim")
     r.label:SetPoint("LEFT", 12, 0)
-    r.label:SetText(label)
     local busy = false
     local function Value(e) local n = tonumber(e:GetText() or "") return n and n > 0 and n or nil end
     local function Changed() if not busy and onChange then onChange(Value(r.from), Value(r.to)) end end
@@ -400,7 +402,11 @@ function W.Range(parent, label, onChange)
     r.to = Number(r, "60", Changed)
     r.to:SetPoint("LEFT", dash, "RIGHT", 4, 0)
     r.from.nextBox, r.to.nextBox = r.to, r.from
-    r:SetWidth(12 + r.label:GetStringWidth() + 10 + 34 + 4 + 10 + 4 + 34 + 8)
+    function r:SetLabel(t)  -- the width follows the text
+        self.label:SetText(t)
+        self:SetWidth(12 + self.label:GetStringWidth() + 10 + 34 + 4 + 10 + 4 + 34 + 8)
+    end
+    r:SetLabel(label)
     function r:Set(min, max)
         busy = true
         if not self.from:HasFocus() then self.from:SetText(min and tostring(min) or "") end
@@ -433,6 +439,7 @@ function W.Input(parent, placeholder, onChange, plain)
     hint:SetPoint("LEFT", e, "LEFT", 0, 0)
     hint:SetPoint("RIGHT", e, "RIGHT", 0, 0)
     hint:SetText(placeholder or "")
+    function box:SetHint(t) hint:SetText(t or "") end
     local clear = CreateFrame("Button", nil, box)
     clear:SetSize(18, 18)
     clear:SetPoint("RIGHT", -4, 0)
