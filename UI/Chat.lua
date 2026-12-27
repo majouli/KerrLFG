@@ -3,8 +3,9 @@
   class and GS; invite; hovering it shows their listing's card while they are in the last search), the lines as bubbles (theirs left, the player's right, a client's system line about them
   centred and muted without a bubble; each with its time; newest at the
   bottom, the wheel scrolls back, sending jumps to the newest) and an input (Enter sends -
-  the key press is the whisper's hardware event; the cursor is in it when a conversation opens - set again a frame
-  later, the click that opened it may take it - and stays for the next line).
+  the key press is the whisper's hardware event; the cursor is in it when a conversation opens while the player stands
+  still - set again a frame later, the click that opened it may take it; sending or a click elsewhere gives the keyboard
+  back to the game).
   Links: a shift-click on an item, spell or quest goes into whichever KerrLFG input has the cursor (a secure hook
   after the client's own insert - it only writes into Blizzard's chat box); links in a bubble show their tooltip,
   a shift-click on one puts it into the input. A click on a bubble makes its text selectable (CopyLine).
@@ -126,7 +127,7 @@ function Chat.New(parent)
         v:Refresh()
         ns.Window.Badge()
     end)
-    v.copy = ns.CopyLine.New(v.list, function(back) if back and v:IsVisible() then v.edit:SetFocus() end end)
+    v.copy = ns.CopyLine.New(v.list)
     v.empty = Theme.Text(v.list, 11, "muted")
     v.empty:SetPoint("CENTER")
 
@@ -166,6 +167,7 @@ function Chat.New(parent)
     v.edit = e
     ns.Quick.New(v, INPUT + 7)
     Chat.Linkable(e)
+    W.Typing(e, box)
     v.hint = Theme.Text(box, 12, "muted")
     v.hint:SetPoint("LEFT", 10, 0)
     v.hint:SetPoint("RIGHT", -10, 0)
@@ -193,7 +195,7 @@ function Chat.New(parent)
         self.offset = 0
         self:Refresh()
         ns.Window.Badge()
-        e:SetFocus()
+        e:ClearFocus()
     end
     e:SetScript("OnEnterPressed", function() v:Send() end)
     v:SetScript("OnHide", function()
@@ -288,6 +290,7 @@ function Chat.New(parent)
         self.edit:SetText(self.person.draft or "")
         local ok = self:Refresh()
         self.escaped = false
+        if not W.MayType() then self.edit:ClearFocus() return ok end
         self.edit:SetFocus()
         C_Timer.After(0, function()   -- again, unless the player left it (Esc) or another box took the keys
             local other = GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()

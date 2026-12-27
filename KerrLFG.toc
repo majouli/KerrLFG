@@ -2,7 +2,7 @@
 ## Title: Kerr|cff8b7bffLFG|r
 ## Notes: A modern group finder: dungeon groups and players at a glance, filters as chips, one-click ask, invite and whisper, auto refresh. /klfg
 ## Author: Majid
-## Version: 0.2.0
+## Version: 0.2.1
 ## X-License: All Rights Reserved
 ## X-Curse-Project-ID: 1896953
 ## IconTexture: Interface\AddOns\KerrLFG\Media\Icon

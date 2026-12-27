@@ -14,6 +14,9 @@
   W.Range(parent, label, onChange(min, max)) -> a level range "label [from] - [to]" (nil: open end; r:Set(min, max), r:SetLabel(text))
   W.Tip(owner, title, lines)
   W.Popover(frame) -> a click anywhere outside it (and outside frame.anchor, the button that toggles it) hides it
+  W.Typing(editBox, area) -> a click anywhere outside area gives the keyboard back to the game (the client itself leaves
+    the cursor in an edit box until Escape); not with a modifier held: a shift-click links into the box
+  W.MayType() -> the player stands still, so a box may take the keyboard by itself
   W.ClickOutside()  (the handler of GLOBAL_MOUSE_DOWN; for the tests)
 ]]
 local _, ns = ...
@@ -24,9 +27,17 @@ local Theme = ns.Theme
 
 local function Touch() if ns.Search then ns.Search.Touch() end end
 
-local popovers = {}
+local popovers, typing = {}, {}
 function W.Popover(frame) popovers[#popovers + 1] = frame end
+function W.Typing(e, area) typing[#typing + 1] = { e, area or e } end
+function W.MayType()
+    local moving = IsPlayerMoving and ns.Plain(IsPlayerMoving(), "boolean")
+    return moving ~= true
+end
 function W.ClickOutside()
+    for _, t in ipairs(typing) do
+        if t[1]:HasFocus() and not t[2]:IsMouseOver() and not IsModifierKeyDown() then t[1]:ClearFocus() end
+    end
     for _, f in ipairs(popovers) do
         if f:IsShown() and not f:IsMouseOver() and not (f.anchor and f.anchor:IsMouseOver()) then f:Hide() end
     end
@@ -382,6 +393,7 @@ local function Number(box, hint, onChange)
     e:SetScript("OnEnterPressed", e.ClearFocus)
     e:SetScript("OnTabPressed", function(self) if self.nextBox then self.nextBox:SetFocus() end end)
     e.Sync = Sync
+    W.Typing(e)
     return e
 end
 
@@ -462,6 +474,7 @@ function W.Input(parent, placeholder, onChange, plain)
     e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     box:EnableMouse(true)
     box:SetScript("OnMouseDown", function() e:SetFocus() Touch() end)
+    W.Typing(e, box)
     Sync()
     return box
 end

@@ -1,8 +1,9 @@
 --[[
   CopyLine: a chat bubble's text made selectable in place. The client gives addons no clipboard, so an edit box takes
   the text's place, all of it marked, for Ctrl+C; parts can be marked with the mouse. Typing changes nothing.
-  Escape, Enter, a click elsewhere or the bubble leaving the view ends it (the first two return to the input).
-  CopyLine.New(list, onClose(back)) -> c:  c:Open(bubble, line);  c.line -> the line open | nil;
+  Escape, Enter, a click elsewhere or the bubble leaving the view ends it, the keyboard is the game's
+  again.
+  CopyLine.New(list) -> c:  c:Open(bubble, line);  c.line -> the line open | nil;
   c:Attach(bubble) (bubbles are reused: the one that shows c.line now);  c:Hide()
 ]]
 local _, ns = ...
@@ -11,7 +12,7 @@ ns.CopyLine = CopyLine
 
 local Theme, W = ns.Theme, ns.Widgets
 
-function CopyLine.New(list, onClose)
+function CopyLine.New(list)
     local c = CreateFrame("EditBox", nil, list)
     c:SetFrameLevel(list:GetFrameLevel() + 3)
     c:SetMultiLine(true)
@@ -42,24 +43,21 @@ function CopyLine.New(list, onClose)
         W.Tip(bubble, ns.L.copyHint)
     end
 
-    local function Back() c.back = true c:Hide() end
     c:SetScript("OnTextChanged", function(self, user)
         if not user or not full then return end
         self:SetText(full)
         self:HighlightText()
     end)
-    c:SetScript("OnEscapePressed", Back)
-    c:SetScript("OnEnterPressed", Back)
+    c:SetScript("OnEscapePressed", c.Hide)
+    c:SetScript("OnEnterPressed", c.Hide)
     c:SetScript("OnEditFocusLost", function(self) self:Hide() end)
     c:SetScript("OnHide", function(self)
         if not self.line then return end
-        local back = self.back
         self.bubble.text:Show()
-        self.line, self.back, self.bubble, full = nil, nil, nil, nil
+        self.line, self.bubble, full = nil, nil, nil
         GameTooltip:Hide()
         self:Hide()  -- hidden with its window only: it does not come back with it
         self:ClearFocus()
-        onClose(back)
     end)
     return c
 end

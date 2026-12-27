@@ -71,6 +71,7 @@ local function Build()
     e:SetMaxLetters(MAX)
     frame.edit = e
     ns.Chat.Linkable(e)
+    W.Typing(e, box)
     frame.hint = Theme.Text(box, 12, "muted")
     frame.hint:SetPoint("LEFT", 12, 0)
     frame.hint:SetPoint("RIGHT", -12, 0)
@@ -122,6 +123,7 @@ function Whisper.Open(name, text, onSent, explicit)
     else frame:SetPoint("CENTER", 0, 120) end
     frame.edit:SetText(text or "")
     frame:Show()
+    if not W.MayType() then return end
     frame.edit:SetFocus()
     C_Timer.After(0, function() if frame:IsShown() then frame.edit:SetFocus() end end)
 end
